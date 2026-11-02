@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Philosophy } from "./components/Philosophy.tsx";
 import { Gallery } from "./components/labelknot/Gallery.tsx";
 import { FilmCollection } from "./components/film/FilmCollection.tsx";
+import { AwardsSection } from "./components/AwardsSection.tsx";
 
 const SLIDES = [
   "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_632648246_18092819237051532_7974760865679486695_n_m1b73t.jpg",
@@ -131,6 +132,7 @@ export default function App() {
       <Philosophy />
       <Gallery />
       <FilmCollection />
+      <AwardsSection />
     </div>
   );
 }
