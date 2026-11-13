@@ -16,6 +16,7 @@
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-brand: "Italiana", "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Pinyon Script", cursive;
 }
 
 :root {
@@ -55,6 +56,10 @@
 
 @utility font-display {
   font-family: var(--font-display);
+}
+
+@utility font-script {
+  font-family: var(--font-script);
 }
 
 @utility cover-line {
@@ -124,5 +129,10 @@
 
 .awards-paused {
   animation-play-state: paused !important;
+}
+
+@keyframes lbFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 

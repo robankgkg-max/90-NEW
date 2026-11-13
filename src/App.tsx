@@ -3,6 +3,8 @@ import { Philosophy } from "./components/Philosophy.tsx";
 import { Gallery } from "./components/labelknot/Gallery.tsx";
 import { FilmCollection } from "./components/film/FilmCollection.tsx";
 import { AwardsSection } from "./components/AwardsSection.tsx";
+import { BrandingSection } from "./components/BrandingSection.tsx";
+import { TestimonialSection } from "./components/TestimonialSection.tsx";
 
 const SLIDES = [
   "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_632648246_18092819237051532_7974760865679486695_n_m1b73t.jpg",
@@ -133,6 +135,8 @@ export default function App() {
       <Gallery />
       <FilmCollection />
       <AwardsSection />
+      <BrandingSection />
+      <TestimonialSection />
     </div>
   );
 }
