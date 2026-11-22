@@ -1,379 +1,203 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  RotateCcw,
-  Maximize,
-  Minimize,
-} from "lucide-react";
+import React from "react";
 
-const VIDEO_POSTER =
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_682117137_18100818932051532_82501271114918916_n_apyckk.jpg";
-const VIDEO_URL =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+// Replaceable photography sources from the 90s FRAME archive
+export const PHILOSOPHY_PHOTOS = {
+  // Primary portrait (left portrait on desktop, upper-left portrait on mobile & tablet)
+  primaryPortrait:
+    "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_584402441_18085700930051532_5469778593455009691_n_atfeae.jpg",
+  // Secondary portrait photograph (right tall portrait on desktop)
+  secondaryDesktopPortrait:
+    "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541586472_18076222982051532_4030795883923455753_n_evx4ce.jpg",
+  // Secondary photograph (overlapping lower-right frame on mobile & tablet)
+  secondaryMobileLandscape:
+    "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541586472_18076222982051532_4030795883923455753_n_evx4ce.jpg",
+};
 
-function formatTime(seconds: number): string {
-  if (isNaN(seconds) || seconds < 0) return "0:00";
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
-}
+const BODY_PARAGRAPHS = [
+  "India’s weddings are woven with traditions, gestures and emotions that carry generations of meaning. We believe they deserve to be seen with the same reverence, yet through a perspective that feels distinctly our own.",
+  "At 90s FRAME, we bring together the richness of Indian wedding heritage and a contemporary approach to photography and filmmaking. From the intimacy of age-old rituals to the spontaneity of moments unfolding around them, we look beyond the expected to create imagery that feels considered, honest and visually compelling.",
+  "Never letting trends overshadow what matters, we create work that honours where you come from while reflecting who you are. Because tradition deserves more than documentation. It deserves an exceptional point of view.",
+];
+
+// Subtle handmade warm cotton-paper texture for desktop photo backing layers
+const PAPER_SWATCH_STYLE: React.CSSProperties = {
+  backgroundColor: "#DDD1BF",
+  backgroundImage:
+    "radial-gradient(rgba(120, 96, 68, 0.14) 0.75px, transparent 0.75px), linear-gradient(135deg, rgba(255, 250, 242, 0.42) 0%, rgba(196, 178, 152, 0.28) 100%)",
+  backgroundSize: "6px 6px, 100% 100%",
+};
 
 export function Philosophy() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showControls, setShowControls] = useState(true);
-  const [hasStarted, setHasStarted] = useState(false);
-  const hideTimeoutRef = useRef<number | null>(null);
-
-  const triggerControlsActivity = () => {
-    setShowControls(true);
-    if (hideTimeoutRef.current) {
-      window.clearTimeout(hideTimeoutRef.current);
-    }
-    if (isPlaying) {
-      hideTimeoutRef.current = window.setTimeout(() => {
-        setShowControls(false);
-      }, 2400);
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (hideTimeoutRef.current) {
-        window.clearTimeout(hideTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
-      setHasStarted(true);
-    } else {
-      videoRef.current.pause();
-      setIsPlaying(false);
-      setShowControls(true);
-    }
-  };
-
-  const handleTimeUpdate = () => {
-    if (!videoRef.current) return;
-    setCurrentTime(videoRef.current.currentTime);
-  };
-
-  const handleLoadedMetadata = () => {
-    if (!videoRef.current) return;
-    setDuration(videoRef.current.duration);
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const time = parseFloat(e.target.value);
-    setCurrentTime(time);
-    if (videoRef.current) {
-      videoRef.current.currentTime = time;
-    }
-    triggerControlsActivity();
-  };
-
-  const toggleMute = () => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
-    triggerControlsActivity();
-  };
-
-  const handleReplay = () => {
-    if (!videoRef.current) return;
-    videoRef.current.currentTime = 0;
-    setCurrentTime(0);
-    videoRef.current.play();
-    setIsPlaying(true);
-    triggerControlsActivity();
-  };
-
-  const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen?.().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-      setIsFullscreen(false);
-    }
-    triggerControlsActivity();
-  };
-
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
-  }, []);
-
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
-
   return (
-    <section className="relative w-full bg-[#FFFFFF] text-[#080808] py-24 sm:py-32 md:py-40 px-6 sm:px-8 md:px-12 selection:bg-[#080808] selection:text-[#FFFFFF]">
-      <div className="max-w-5xl mx-auto flex flex-col items-center">
-        {/* Top Header */}
-        <div className="text-center mb-12 sm:mb-16 md:mb-20">
-          <h2 className="font-vogue font-normal uppercase tracking-[0.24em] text-xl sm:text-2xl md:text-3xl lg:text-[34px] leading-tight text-[#080808]">
-            OUR PHILOSOPHY
-          </h2>
-          <p className="mt-3 md:mt-4 font-editorial italic text-base sm:text-lg md:text-xl text-[#080808]/75 tracking-wide">
-            don't skip what's coming if you want the best from 90s Frame
-          </p>
-        </div>
-
-        {/* 16:9 Cinema Video Player */}
-        <div
-          ref={containerRef}
-          onMouseMove={triggerControlsActivity}
-          onTouchStart={triggerControlsActivity}
-          className="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_12px_44px_rgba(0,0,0,0.12)] border border-[#080808]/10 bg-black group select-none"
-        >
-          <video
-            ref={videoRef}
-            src={VIDEO_URL}
-            poster={VIDEO_POSTER}
-            playsInline
-            crossOrigin="anonymous"
-            onTimeUpdate={handleTimeUpdate}
-            onLoadedMetadata={handleLoadedMetadata}
-            onEnded={() => {
-              setIsPlaying(false);
-              setShowControls(true);
-            }}
-            onClick={togglePlay}
-            className="w-full h-full object-cover cursor-pointer"
-            style={{ objectPosition: "center 22%" }}
-          />
-
-          {/* Cover Frame Poster positioned so couple's face and key details remain clearly visible */}
-          {!hasStarted && (
-            <img
-              src={VIDEO_POSTER}
-              alt="Our Philosophy Cover"
-              onClick={togglePlay}
-              className="absolute inset-0 w-full h-full object-cover cursor-pointer z-10"
-              style={{ objectPosition: "center 22%" }}
-            />
-          )}
-
-          {/* Large Center Translucent Backdrop-Blur Play/Pause Button */}
-          {(!isPlaying || showControls) && (
-            <button
-              onClick={togglePlay}
-              type="button"
-              aria-label={isPlaying ? "Pause video" : "Play video"}
-              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full bg-black/40 backdrop-blur-md border border-white/30 text-white flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 hover:bg-black/55 shadow-2xl z-20 ${
-                isPlaying && !showControls ? "opacity-0 pointer-events-none" : "opacity-100"
-              }`}
-            >
-              {isPlaying ? (
-                <Pause className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white fill-white" />
-              ) : (
-                <Play className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white fill-white translate-x-0.5 sm:translate-x-1" />
-              )}
-            </button>
-          )}
-
-          {/* Poster prompt indicator when not started */}
-          {!hasStarted && (
-            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white text-[10px] sm:text-xs tracking-[0.2em] uppercase font-sans pointer-events-none z-20">
-              Cinema Reel &nbsp;·&nbsp; 16:9
-            </div>
-          )}
-
-          {/* Custom Bottom Control Bar */}
+    <section
+      id="philosophy"
+      aria-label="Our Philosophy"
+      className="relative w-full bg-[#FFFFFF] text-[#0A0A0A] overflow-x-clip selection:bg-[#0A0A0A] selection:text-[#FFFFFF]"
+    >
+      {/* ═══════════════════════════════════════════════════════════════════
+          MOBILE & TABLET EDITORIAL COMPOSITION (< 1100px)
+          Staggered diagonal typography + layered dual-photo editorial stage
+         ═══════════════════════════════════════════════════════════════════ */}
+      <div className="block min-[1100px]:hidden mx-auto w-full max-w-[540px] sm:max-w-[620px] md:max-w-[740px] lg:max-w-[820px] px-6 sm:px-10 md:px-14 py-16 sm:py-22 md:py-28">
+        {/* Top brand identifier & crisp horizontal rule */}
+        <div className="flex items-center gap-8 sm:gap-12 md:gap-16 mb-10 sm:mb-12 md:mb-14">
+          <span className="font-sans text-[11px] sm:text-[12.5px] md:text-[13.5px] tracking-[0.26em] uppercase text-[#0A0A0A] font-medium whitespace-nowrap shrink-0">
+            90S FRAME
+          </span>
           <div
-            className={`absolute inset-x-0 bottom-0 pt-12 pb-4 sm:pb-5 px-4 sm:px-6 bg-gradient-to-t from-black/85 via-black/45 to-transparent transition-opacity duration-300 z-20 flex flex-col gap-2.5 sm:gap-3 text-white ${
-              showControls ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          >
-            {/* Time Scrubber Slider */}
-            <div className="relative w-full group/scrubber flex items-center cursor-pointer">
-              <div className="w-full h-1 sm:h-1.5 bg-white/25 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-white transition-all duration-75"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={duration || 100}
-                step={0.1}
-                value={currentTime}
-                onChange={handleSeek}
-                aria-label="Seek time"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-            </div>
-
-            {/* Controls row */}
-            <div className="flex items-center justify-between text-xs sm:text-sm font-sans">
-              <div className="flex items-center gap-3 sm:gap-4">
-                {/* Mini Play/Pause */}
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                  className="p-1 hover:text-white/80 transition-colors"
-                >
-                  {isPlaying ? (
-                    <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
-                  ) : (
-                    <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
-                  )}
-                </button>
-
-                {/* Replay button */}
-                <button
-                  type="button"
-                  onClick={handleReplay}
-                  aria-label="Replay from start"
-                  className="p-1 hover:text-white/80 transition-colors"
-                  title="Replay"
-                >
-                  <RotateCcw className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-                </button>
-
-                {/* Timecode */}
-                <span className="font-mono text-[11px] sm:text-xs text-white/90 tracking-wider">
-                  {formatTime(currentTime)} &nbsp;/&nbsp; {formatTime(duration)}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3 sm:gap-4">
-                {/* Audio mute toggle */}
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? "Unmute" : "Mute"}
-                  className="p-1 hover:text-white/80 transition-colors"
-                >
-                  {isMuted ? (
-                    <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                  )}
-                </button>
-
-                {/* Fullscreen toggle */}
-                <button
-                  type="button"
-                  onClick={toggleFullscreen}
-                  aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-                  className="p-1 hover:text-white/80 transition-colors"
-                >
-                  {isFullscreen ? (
-                    <Minimize className="w-4 h-4 sm:w-5 sm:h-5" />
-                  ) : (
-                    <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
+            aria-hidden="true"
+            className="h-[1px] flex-1 bg-[#0A0A0A]/85"
+          />
         </div>
 
-        {/* Main Headline Under Video */}
-        <div className="mt-20 sm:mt-24 md:mt-28 text-center max-w-4xl">
-          <h3 className="font-vogue font-normal uppercase text-2xl sm:text-3xl md:text-4xl lg:text-[44px] xl:text-[50px] tracking-[0.04em] leading-[1.12] text-[#080808]">
-            THE DAY MOVES FASTER THAN YOU THINK
-          </h3>
+        {/* Staggered Diagonal Editorial Heading */}
+        <h2 className="w-full text-[#0A0A0A] mb-10 sm:mb-12 md:mb-14">
+          {/* Upper-left block */}
+          <span className="block text-left font-editorial font-light uppercase text-[clamp(34px,9.6vw,46px)] sm:text-[52px] md:text-[60px] lg:text-[68px] leading-[1.02] tracking-[0.02em]">
+            HONOURING
+          </span>
+          <span className="block text-left font-editorial font-light uppercase text-[clamp(34px,9.6vw,46px)] sm:text-[52px] md:text-[60px] lg:text-[68px] leading-[1.02] tracking-[0.02em]">
+            TRADITION
+          </span>
+
+          {/* Diagonal Snell Roundhand bridge */}
+          <span className="block text-center font-chancery font-normal lowercase text-[clamp(44px,12.2vw,60px)] sm:text-[66px] md:text-[76px] lg:text-[86px] leading-[1.08] tracking-[0.01em] my-1 sm:my-1.5 md:my-2 pr-[4%]">
+            through a
+          </span>
+
+          {/* Lower-right block */}
+          <span className="block text-right font-editorial font-light uppercase text-[clamp(34px,9.6vw,46px)] sm:text-[52px] md:text-[60px] lg:text-[68px] leading-[1.02] tracking-[0.02em]">
+            MODERN
+          </span>
+          <span className="block text-right font-editorial font-light uppercase text-[clamp(34px,9.6vw,46px)] sm:text-[52px] md:text-[60px] lg:text-[68px] leading-[1.02] tracking-[0.02em]">
+            APPROACH.
+          </span>
+        </h2>
+
+        {/* Layered Dual-Photo Editorial Stage */}
+        <div className="relative w-full">
+          {/* Primary Portrait Photograph (Upper-Left) */}
+          <figure className="relative z-0 w-[68%] sm:w-[66%] md:w-[64%] aspect-[4/4.65] border border-[#0A0A0A]/85 bg-[#F4F1EC] overflow-hidden">
+            <img
+              src={PHILOSOPHY_PHOTOS.primaryPortrait}
+              alt="Indian bridal portrait captured by 90s FRAME"
+              crossOrigin="anonymous"
+              loading="lazy"
+              className="w-full h-full object-cover object-[center_35%]"
+            />
+          </figure>
+
+          {/* Secondary Landscape Photograph (Overlapping Lower-Right) */}
+          <figure className="relative z-10 ml-auto -mt-[29%] sm:-mt-[28%] md:-mt-[27%] w-[64%] sm:w-[62%] md:w-[60%] aspect-[3/2] border border-[#0A0A0A]/90 bg-[#F4F1EC] overflow-hidden">
+            <img
+              src={PHILOSOPHY_PHOTOS.secondaryMobileLandscape}
+              alt="Editorial wedding couple moment captured by 90s FRAME"
+              crossOrigin="anonymous"
+              loading="lazy"
+              className="w-full h-full object-cover object-[center_20%]"
+            />
+          </figure>
         </div>
 
-        {/* Hairline editorial rule */}
-        <div className="w-16 h-[1px] bg-[#080808]/15 my-12 sm:my-16" />
+        {/* Fine Short Editorial Divider */}
+        <div
+          aria-hidden="true"
+          className="w-11 sm:w-14 md:w-16 h-[1.25px] bg-[#0A0A0A] mt-10 sm:mt-12 md:mt-14 mb-6 sm:mb-8"
+        />
 
-        {/* Poetic Editorial Cadence Copy */}
-        <div className="w-full max-w-3xl space-y-12 sm:space-y-16 text-center sm:text-left">
-          {/* Stanza 1 */}
-          <div>
-            <p className="font-editorial italic text-2xl sm:text-3xl md:text-4xl leading-snug text-[#080808]">
-              You will not remember it the way you think you will.
-            </p>
-          </div>
-
-          {/* Stanza 2 */}
-          <div>
-            <p className="font-sans font-light text-base sm:text-lg md:text-xl leading-[1.8] text-[#080808]/80 max-w-2xl">
-              The morning. The chaos. The quiet before the ceremony. Your
-              mother’s face when she saw you. Your father, composing himself in a
-              corridor where he thought no one was watching.
-            </p>
-          </div>
-
-          {/* Stanza 3 */}
-          <div>
-            <p className="font-editorial italic text-2xl sm:text-3xl md:text-4xl leading-snug text-[#080808]">
-              These moments do not wait.
-            </p>
-          </div>
-
-          {/* Stanza 4 */}
-          <div>
-            <p className="font-sans font-light text-base sm:text-lg md:text-xl leading-[1.8] text-[#080808]/80 max-w-2xl">
-              They happen in the margins — while everyone is looking somewhere
-              else — and then they are gone. Not just from the day. From
-              everything.
-            </p>
-          </div>
-
-          {/* Stanza 5 */}
-          <div className="pt-2">
-            <p className="font-sans font-normal text-lg sm:text-xl md:text-2xl text-[#080808]">
-              This is the only part of your wedding that cannot be redone.
-            </p>
-            <p className="font-sans font-semibold uppercase tracking-[0.16em] text-xs sm:text-sm text-[#080808]/60 mt-2">
-              NOT THE FLOWERS. NOT THE VENUE. NOT THE FOOD.
-            </p>
-          </div>
-
-          {/* Stanza 6 */}
-          <div className="py-2">
-            <p className="font-editorial text-4xl sm:text-5xl md:text-6xl text-[#080808]">
-              The moments.
-            </p>
-          </div>
-
-          {/* Stanza 7 */}
-          <div>
-            <p className="font-sans font-light text-base sm:text-lg md:text-xl leading-[1.8] text-[#080808]/80 max-w-2xl">
-              90s Frame exists for exactly this. We have been in that corridor.
-              We know what happens there. And we will not miss it.
-            </p>
-          </div>
-
-          {/* Stanza 8 */}
-          <div className="pt-2">
-            <p className="font-editorial italic text-2xl sm:text-3xl md:text-4xl text-[#080808]">
-              Your day is safe with us.
-            </p>
-          </div>
-
-          {/* Optional Button */}
-          <div className="pt-6 sm:pt-8 text-center sm:text-left">
-            <a
-              href="#contact"
-              className="inline-block uppercase tracking-[0.26em] text-xs sm:text-sm py-4 px-8 sm:px-10 border border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF] transition-all duration-300 font-sans font-medium text-[#080808]"
+        {/* Body Copy */}
+        <div className="space-y-5 sm:space-y-6 md:space-y-7 max-w-[580px] md:max-w-[660px] text-left">
+          {BODY_PARAGRAPHS.map((paragraph, index) => (
+            <p
+              key={index}
+              className="font-display font-medium text-[18px] sm:text-[20px] md:text-[22px] leading-[1.6] text-[#141414]"
             >
-              CHECK AVAILABILITY
-            </a>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          DESKTOP ASYMMETRIC THREE-COLUMN EDITORIAL COMPOSITION (>= 1100px)
+          4px outer margins on left & right photos; editorial heading & copy
+          contained harmoniously within the vertical frame of both portraits
+         ═══════════════════════════════════════════════════════════════════ */}
+      <div className="hidden min-[1100px]:block mx-auto w-full max-w-[1920px] px-[4px] py-20 xl:py-28">
+        <div className="grid grid-cols-[26%_1fr_26%] xl:grid-cols-[25.5%_1fr_25.5%] items-start">
+          {/* Left Column: Tall Portrait Photograph flush to 4px left margin, top aligned with the heading hairline */}
+          <div className="relative mt-[clamp(90px,8.2vw,136px)]">
+            {/* Subtle Warm Paper Texture Backing Layer (Upper Inner Corner) */}
+            <div
+              aria-hidden="true"
+              style={PAPER_SWATCH_STYLE}
+              className="absolute -top-4 -right-3.5 xl:-top-5 xl:-right-4 w-[44%] h-[40%] border border-[#0A0A0A]/[0.06] pointer-events-none"
+            />
+
+            <figure className="relative z-10 w-full aspect-[3/4.15] border border-[#0A0A0A]/15 bg-[#F4F1EC] overflow-hidden shadow-[0_14px_38px_rgba(0,0,0,0.08)]">
+              <img
+                src={PHILOSOPHY_PHOTOS.primaryPortrait}
+                alt="Indian bridal portrait captured by 90s FRAME"
+                crossOrigin="anonymous"
+                loading="lazy"
+                className="w-full h-full object-cover object-center"
+              />
+            </figure>
+          </div>
+
+          {/* Center Column: Two-Line Magazine Display Heading + Verbatim Body Copy */}
+          <div className="px-8 xl:px-14 2xl:px-16 flex flex-col items-start justify-start text-left">
+            <h2 className="text-[#0A0A0A] w-full">
+              <span className="block font-editorial font-light uppercase text-[clamp(24px,2.55vw,44px)] leading-[1.12] tracking-[0.025em] whitespace-nowrap">
+                HONOURING TRADITION
+              </span>
+              <span className="block leading-[1.12] mt-0.5 whitespace-nowrap">
+                <span className="font-chancery font-normal lowercase text-[clamp(30px,3.15vw,55px)] tracking-[0.01em] mr-[0.26em]">
+                  through a
+                </span>
+                <span className="font-editorial font-light uppercase text-[clamp(24px,2.55vw,44px)] tracking-[0.025em]">
+                  MODERN APPROACH.
+                </span>
+              </span>
+            </h2>
+
+            {/* Fine Short Horizontal Hairline Rule */}
+            <div
+              aria-hidden="true"
+              className="w-12 h-[1px] bg-[#0A0A0A]/45 my-5 xl:my-7"
+            />
+
+            {/* Clean Editorial Body Copy — balanced neatly within the vertical bounds of the photos */}
+            <div className="space-y-4 xl:space-y-5 max-w-[540px] 2xl:max-w-[590px]">
+              {BODY_PARAGRAPHS.map((paragraph, index) => (
+                <p
+                  key={index}
+                  className="font-display font-medium text-[16px] xl:text-[18px] 2xl:text-[19px] leading-[1.64] text-[#171717]/90"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Tall Portrait Photograph flush to 4px right margin */}
+          <div className="relative">
+            {/* Subtle Warm Paper Texture Backing Layer (Lower Inner Corner) */}
+            <div
+              aria-hidden="true"
+              style={PAPER_SWATCH_STYLE}
+              className="absolute -bottom-4 -left-3.5 xl:-bottom-5 xl:-left-4 w-[46%] h-[38%] border border-[#0A0A0A]/[0.06] pointer-events-none"
+            />
+
+            <figure className="relative z-10 w-full aspect-[3/4.15] border border-[#0A0A0A]/15 bg-[#F4F1EC] overflow-hidden shadow-[0_14px_38px_rgba(0,0,0,0.08)]">
+              <img
+                src={PHILOSOPHY_PHOTOS.secondaryDesktopPortrait}
+                alt="Editorial Indian wedding couple captured by 90s FRAME"
+                crossOrigin="anonymous"
+                loading="lazy"
+                className="w-full h-full object-cover object-center"
+              />
+            </figure>
           </div>
         </div>
       </div>

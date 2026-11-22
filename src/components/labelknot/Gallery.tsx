@@ -1,129 +1,167 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { ArrowRight } from "lucide-react";
 
-// 24 unique wedding portfolio images curated tonally:
-// Warm Gold & Champagne -> Sacred Crimson & Rose -> Soft Daylight Neutrals ->
-// Fine-Art Monochrome -> Deep Emerald & Cool Twilight Ocean -> Golden Sunset Finale.
-
+// 25 unique curated vertical wedding portraits from the 90s Frame archive
 export const GALLERY_IMAGES = [
-  // Phase 1: Luminous Warm Gold, Champagne & Soft Daylight
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_682117137_18100818932051532_82501271114918916_n_apyckk.jpg", // 0: Luminous champagne sunlight & white marble
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_682117137_18100818932051532_82501271114918916_n_apyckk.jpg", // 0: Champagne sunlight & white marble
   "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_656041312_18087858016969696_5253803630083893982_n_ns9w43.jpg", // 1: Luminous bridal veil in daylight
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_587271515_18085700834051532_6665946415540074906_n_i26efd.jpg", // 2: Palace florals and warm ivory
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_587271515_18085700834051532_6665946415540074906_n_i26efd.jpg", // 2: Palace florals & warm ivory
   "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_632648246_18092819237051532_7974760865679486695_n_m1b73t.jpg", // 3: Rose petals & golden confetti vows
-  // [4: Interstitial - Pure Bliss]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_659157232_18370678381163540_4981756466289784067_n_bblrfh.jpg", // 5: Sunset pillars & warm architectural glow
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_584402441_18085700930051532_5469778593455009691_n_atfeae.jpg", // 6: Champagne floral mandap portrait
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_629810452_18092656958051532_4086002264840058429_n_wx2iyv.jpg", // 7: Haldi marigold joyful golden glow
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_476771928_18057097388051532_4815103551200357126_n_qgt5rm.jpg", // 8: Golden hour stroll with flowing veil
-
-  // Phase 2: Warm Amber into Sacred Crimson, Vermillion & Rose Rituals
-  // [9: Interstitial - Golden Hour]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541586472_18076222982051532_4030795883923455753_n_evx4ce.jpg", // 10: Rich crimson & gold bridal lehenga
-  // [11: Interstitial - Deep Promise]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530494/SaveClip.App_655225516_18072272105560922_1543333015940641887_n_mpbjew.jpg", // 12: Ruby jewelry & intimate portrait detail
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_682343631_18100818980051532_651495144061608480_n_exire0.jpg", // 13: Amber lanterns evening celebration
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_536178175_18370959979194905_1446308312635802891_n_rvm4ao.jpg", // 14: Candlelit warm earthen bridal preparations
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_670434094_18099583265051532_6260582873733206962_n_bxumkj.jpg", // 15: Deep night ceremony & fairy lights
-  // [16: Interstitial - Soft Smiles]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_655067125_18097380287490205_1228138623719848547_n_ewj5bf.jpg", // 17: Muted warm courtyard stone & quiet bride
-
-  // Phase 3: Soft Neutrals into Deep Shadows & Timeless Black and White Elegance
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_655221706_18066917405317663_8681492170389806903_n_i2eaox.jpg", // 18: Soft neutral couple glance
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_482892634_18059694896051532_2865967810498506561_n_vvgjpl.jpg", // 19: Ivory & silver modern reception
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_656041923_18094097555029531_274722007664879048_n_qglouw.jpg", // 20: Soft neutral overcast slate & greenery
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_481961255_18058809998051532_8853448781837818096_n_t7ekoj.jpg", // 21: Classic fine-grain monochrome portrait
-  // [22: Interstitial - Just Us]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_473937558_18054746999051532_5488758224033619568_n_mrdhpb.jpg", // 23: Timeless monochrome stolen glance
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_534241926_18074875448051532_2167000237927142710_n_xxuaul.jpg", // 24: Emotional monochrome holding hands
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_652770075_18095493143037880_1360462484436504111_n_ne91rk.jpg", // 25: Deep shadow corridor candid
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541160778_18075933560051532_8566422457726393378_n_g1rtjr.jpg", // 26: Moody noir bridal silhouette
-
-  // Phase 4: Quiet Noir into Deep Emerald Forest, Ocean Waters & Cool Twilight
-  // [27: Interstitial - First Touch]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618665/SaveClip.App_652769734_18083088554578893_5811308157775306843_n_lng3rx.jpg", // 28: Deep emerald foliage garden vows
-  // [29: Interstitial - Warm Hearts]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_656041923_18094097555029531_274722007664879048_n_qglouw.jpg", // 30: Serene cool water reflections
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_482892634_18059694896051532_2865967810498506561_n_vvgjpl.jpg", // 31: Soft pearl twilight reception
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_655221706_18066917405317663_8681492170389806903_n_i2eaox.jpg", // 32: Intimate evening whisper
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_656041312_18087858016969696_5253803630083893982_n_ns9w43.jpg", // 33: Twilight breeze veil portrait
-  // [34: Interstitial - Sweet Tears]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_587271515_18085700834051532_6665946415540074906_n_i26efd.jpg", // 35: Warm ivory ambient light returning
-
-  // Phase 5: Return to Golden Sunset, Royal Vows & Forever Celebration
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_632648246_18092819237051532_7974760865679486695_n_m1b73t.jpg", // 36: Rose petals & golden celebration
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_659157232_18370678381163540_4981756466289784067_n_bblrfh.jpg", // 37: Sunset archways & grand golden glow
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_646041741_17944259484134829_729453406910433037_n_brtevb.jpg", // 38: Ocean blue horizon deck vows
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_682117137_18100818932051532_82501271114918916_n_apyckk.jpg", // 39: Radiant champagne marble architecture
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_629810452_18092656958051532_4086002264840058429_n_wx2iyv.jpg", // 40: Joyful golden marigolds
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_476771928_18057097388051532_4815103551200357126_n_qgt5rm.jpg", // 41: Golden hour embrace
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_584402441_18085700930051532_5469778593455009691_n_atfeae.jpg", // 42: Champagne florals & mandap
-  // [42: Interstitial - Always Yours]
-  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541586472_18076222982051532_4030795883923455753_n_evx4ce.jpg", // 43: Heirloom crimson & gold vows
-  // [44: Interstitial - Forever Now]
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_659157232_18370678381163540_4981756466289784067_n_bblrfh.jpg", // 4: Sunset pillars & architectural glow
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_584402441_18085700930051532_5469778593455009691_n_atfeae.jpg", // 5: Champagne floral mandap portrait
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_629810452_18092656958051532_4086002264840058429_n_wx2iyv.jpg", // 6: Golden marigold candid glow
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_476771928_18057097388051532_4815103551200357126_n_qgt5rm.jpg", // 7: Golden hour stroll with flowing veil
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541586472_18076222982051532_4030795883923455753_n_evx4ce.jpg", // 8: Rich crimson & gold bridal lehenga
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530494/SaveClip.App_655225516_18072272105560922_1543333015940641887_n_mpbjew.jpg", // 9: Ruby jewelry & intimate portrait
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_682343631_18100818980051532_651495144061608480_n_exire0.jpg", // 10: Amber lanterns evening celebration
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_536178175_18370959979194905_1446308312635802891_n_rvm4ao.jpg", // 11: Candlelit earthen bridal prep
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_670434094_18099583265051532_6260582873733206962_n_bxumkj.jpg", // 12: Deep night ceremony & fairy lights
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_655067125_18097380287490205_1228138623719848547_n_ewj5bf.jpg", // 13: Courtyard stone & quiet bride
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_655221706_18066917405317663_8681492170389806903_n_i2eaox.jpg", // 14: Soft neutral couple glance
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_482892634_18059694896051532_2865967810498506561_n_vvgjpl.jpg", // 15: Ivory & silver modern reception
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_656041923_18094097555029531_274722007664879048_n_qglouw.jpg", // 16: Soft overcast slate & greenery
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618661/SaveClip.App_481961255_18058809998051532_8853448781837818096_n_t7ekoj.jpg", // 17: Fine-grain monochrome portrait
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_473937558_18054746999051532_5488758224033619568_n_mrdhpb.jpg", // 18: Timeless monochrome stolen glance
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618664/SaveClip.App_534241926_18074875448051532_2167000237927142710_n_xxuaul.jpg", // 19: Emotional monochrome holding hands
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_652770075_18095493143037880_1360462484436504111_n_ne91rk.jpg", // 20: Deep shadow corridor candid
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_541160778_18075933560051532_8566422457726393378_n_g1rtjr.jpg", // 21: Moody noir bridal silhouette
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618665/SaveClip.App_652769734_18083088554578893_5811308157775306843_n_lng3rx.jpg", // 22: Deep emerald foliage garden vows
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618662/SaveClip.App_646041741_17944259484134829_729453406910433037_n_brtevb.jpg", // 23: Ocean blue gown horizon vows
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1794541607/Neha_Jeffry__nehsi_ahmed_jeffry_dubai_dubaiphotography_coupleshoot_lovestory_weddingph_heq91u.jpg", // 24: Dubai editorial couple portrait
 ];
 
-type Cell =
-  | { kind: "img"; src: string; photoIndex: number }
-  | { kind: "text"; line: string };
+// 6 user-supplied 3:2 landscape wedding frames (Frames 15 & 34 use the premier pair)
+export const LANDSCAPE_IMAGES = [
+  "https://res.cloudinary.com/drszur4wl/image/upload/v1776500994/Taachi_--_Rishi__________________________Call_us_-_91_8111805288___________________________enga_vhlqaw.jpg",
+  "https://res.cloudinary.com/drszur4wl/image/upload/v1776759672/Juveria_-_Shajaz_________________________________Call_us_-_91_8111805288Make_up_sajida_harisa1_phwtzf.jpg",
+  "https://res.cloudinary.com/cbi5mcab/image/upload/v1794469373/image_2_zoj43e.webp",
+  "https://res.cloudinary.com/immtrf1e/image/upload/v1790236041/look_2_17.webp",
+  "https://res.cloudinary.com/immtrf1e/image/upload/v1790235201/90_s_Frame__47.webp",
+  "https://res.cloudinary.com/immtrf1e/image/upload/v1790022025/DSC05595.jpg.webp",
+];
 
-const INTERSTITIALS: Record<number, string> = {
-  4: "Pure Bliss",
-  9: "Golden Hour",
-  11: "Deep Promise",
-  16: "Soft Smiles",
-  22: "Just Us",
-  27: "First Touch",
-  29: "Warm Hearts",
-  34: "Sweet Tears",
-  42: "Always Yours",
-  44: "Forever Now",
-};
+type SpreadKind =
+  | "triple-2-18"
+  | "single-7"
+  | "image-intro-1"
+  | "double-2-7"
+  | "triple-2-19";
 
-function buildCells(): Cell[] {
-  const cells: Cell[] = [];
-  let imgIndex = 0;
-  let pIdx = 0;
-
-  for (let i = 0; i < 45; i++) {
-    if (INTERSTITIALS[i]) {
-      cells.push({ kind: "text", line: INTERSTITIALS[i] });
-    } else {
-      cells.push({
-        kind: "img",
-        src: GALLERY_IMAGES[imgIndex % GALLERY_IMAGES.length],
-        photoIndex: pIdx++,
-      });
-      imgIndex++;
-    }
-  }
-
-  return cells;
+interface FrameSpec {
+  src: string;
+  orientation: "portrait" | "landscape";
+  position?: string;
 }
 
-function getPosition(i: number): string {
-  const m = i % 9;
-  if (m === 0) return "center 20%";
-  if (m === 1) return "center 50%";
-  if (m === 2) return "center 30%";
-  if (m === 3) return "center 70%";
-  if (m === 5) return "center 15%";
-  if (m === 6) return "center 40%";
-  if (m === 8) return "center 60%";
-  return "center center";
+interface SpreadSpec {
+  id: number;
+  kind: SpreadKind;
+  frames: FrameSpec[];
 }
 
-export function Gallery() {
-  const cells = buildCells();
-  const photoList = cells
-    .filter((c): c is { kind: "img"; src: string; photoIndex: number } => c.kind === "img")
-    .map((c) => c.src);
-  const [lightbox, setLightbox] = useState<{ open: boolean; index: number }>({ open: false, index: 0 });
+const p = (idx: number, position = "50% 25%"): FrameSpec => ({
+  src: GALLERY_IMAGES[idx % GALLERY_IMAGES.length],
+  orientation: "portrait",
+  position,
+});
 
+const l = (idx: number, position = "50% 50%"): FrameSpec => ({
+  src: LANDSCAPE_IMAGES[idx % LANDSCAPE_IMAGES.length],
+  orientation: "landscape",
+  position,
+});
+
+// Exact 18-spread, 37-frame editorial sequence matching reference portfolio (Spreads 1–18)
+const SPREADS: SpreadSpec[] = [
+  { id: 1, kind: "triple-2-18", frames: [p(0), p(1), p(2)] }, // Frames 1–3
+  { id: 2, kind: "single-7", frames: [p(4)] }, // Frame 4
+  { id: 3, kind: "triple-2-18", frames: [p(5), p(6), p(7)] }, // Frames 5–7
+  { id: 4, kind: "image-intro-1", frames: [p(8), p(9)] }, // Frames 8–9
+  { id: 5, kind: "single-7", frames: [p(10)] }, // Frame 10
+  { id: 6, kind: "triple-2-18", frames: [p(11), p(12), p(13)] }, // Frames 11–13
+  { id: 7, kind: "double-2-7", frames: [p(14), l(0)] }, // Frames 14–15 (Landscape #1)
+  { id: 8, kind: "single-7", frames: [p(15)] }, // Frame 16
+  { id: 9, kind: "triple-2-18", frames: [p(16), p(17), p(18)] }, // Frames 17–19
+  { id: 10, kind: "image-intro-1", frames: [p(19), p(20)] }, // Frames 20–21
+  { id: 11, kind: "triple-2-18", frames: [p(21), p(22), p(23)] }, // Frames 22–24
+  { id: 12, kind: "single-7", frames: [p(24)] }, // Frame 25
+  { id: 13, kind: "triple-2-18", frames: [p(0), p(5), p(1)] }, // Frames 26–28
+  { id: 14, kind: "image-intro-1", frames: [p(6), p(7)] }, // Frames 29–30
+  { id: 15, kind: "single-7", frames: [p(8)] }, // Frame 31
+  { id: 16, kind: "triple-2-19", frames: [p(13), p(15), l(1)] }, // Frames 32–34 (Landscape #2)
+  { id: 17, kind: "image-intro-1", frames: [p(2), p(4)] }, // Frames 35–36
+  { id: 18, kind: "single-7", frames: [p(3)] }, // Frame 37 (Solo Portrait Finale)
+];
+
+interface IndexedSpread extends SpreadSpec {
+  startIndex: number;
+}
+
+function FrameTile({
+  frame,
+  slotClass,
+  globalIndex,
+  onOpen,
+}: {
+  frame: FrameSpec;
+  slotClass: string;
+  globalIndex: number;
+  onOpen: (index: number) => void;
+}) {
+  const aspectClass =
+    frame.orientation === "landscape"
+      ? "rl-aspect-landscape"
+      : "rl-aspect-portrait";
+
+  return (
+    <figure
+      onClick={() => onOpen(globalIndex)}
+      className={`rl-frame ${aspectClass} ${slotClass} group`}
+    >
+      <img
+        src={frame.src}
+        alt={`90s Frame wedding portfolio frame ${globalIndex + 1}`}
+        crossOrigin="anonymous"
+        loading={globalIndex < 4 ? "eager" : "lazy"}
+        style={{ objectPosition: frame.position ?? "50% 25%" }}
+        className="transition-transform duration-[1100ms] ease-out group-hover:scale-[1.025]"
+      />
+    </figure>
+  );
+}
+
+interface GalleryProps {
+  onOpenStoryPage?: () => void;
+  onOpenStoryTwoPage?: () => void;
+}
+
+export function Gallery({ onOpenStoryPage, onOpenStoryTwoPage }: GalleryProps) {
+  const { indexedSpreads, photoList } = useMemo(() => {
+    const list: string[] = [];
+    const spreads: IndexedSpread[] = SPREADS.map((spread) => {
+      const startIndex = list.length;
+      spread.frames.forEach((f) => list.push(f.src));
+      return { ...spread, startIndex };
+    });
+    return { indexedSpreads: spreads, photoList: list };
+  }, []);
+
+  const [lightbox, setLightbox] = useState<{ open: boolean; index: number }>({
+    open: false,
+    index: 0,
+  });
+
+  const openLightbox = (index: number) => setLightbox({ open: true, index });
   const closeLightbox = () => setLightbox((l) => ({ ...l, open: false }));
-  const next = () => setLightbox((l) => ({ ...l, index: (l.index + 1) % photoList.length }));
-  const prev = () => setLightbox((l) => ({ ...l, index: (l.index - 1 + photoList.length) % photoList.length }));
+  const next = () =>
+    setLightbox((l) => ({ ...l, index: (l.index + 1) % photoList.length }));
+  const prev = () =>
+    setLightbox((l) => ({
+      ...l,
+      index: (l.index - 1 + photoList.length) % photoList.length,
+    }));
 
-  // Preload neighbours
+  // Preload adjacent frames when lightbox is open
   useEffect(() => {
     if (!lightbox.open || photoList.length === 0) return;
     const nextIdx = (lightbox.index + 1) % photoList.length;
@@ -150,7 +188,7 @@ export function Gallery() {
     };
   }, [lightbox.open, photoList.length]);
 
-  // Touch swipe handling
+  // Mobile touch swipe navigation
   const touchStartX = useRef<number | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -173,98 +211,187 @@ export function Gallery() {
   return (
     <section
       id="gallery"
-      className="relative pt-32 md:pt-44 pb-[2px] bg-[#FAF7F0]"
-      style={{ backgroundColor: "#FAF7F0" }}
+      className="relative w-full bg-[#FFFFFF] text-[#080808] pt-16 sm:pt-24 md:pt-32 pb-16 sm:pb-24 md:pb-32 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1400px] px-6 md:px-12 mb-14 md:mb-20 text-center">
-        <h2
-          className="font-vogue font-normal text-3xl sm:text-4xl md:text-5xl lg:text-[52px] mx-auto max-w-4xl uppercase tracking-[0.035em] leading-[1.1] text-[#080808]"
-          style={{ color: "#080808" }}
-        >
-          The Frames That Felt Like Breathing
-        </h2>
-        <p
-          className="font-display italic mt-6 mx-auto max-w-2xl text-lg md:text-2xl text-[#080808]/80"
-          style={{ color: "rgba(8, 8, 8, 0.8)" }}
-        >
-          Everything the eye almost missed — we were already watching before it happened.
-        </p>
+      {/* Left-to-Right Editorial Section Header */}
+      <div className="mx-auto max-w-[1200px] px-6 sm:px-8 xl:px-0 mb-8 sm:mb-12 md:mb-14">
+        <div className="border-b border-[#080808]/12 pb-7 sm:pb-9 md:pb-11 text-left">
+          <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[#080808]/55 mb-4 sm:mb-5">
+            Selected Works
+          </p>
+
+          <h2 className="font-vogue font-normal text-[6.5vw] sm:text-[38px] md:text-[44px] lg:text-[44px] xl:text-[50px] uppercase tracking-[0.025em] leading-[1.05] text-[#080808]">
+            <span className="block whitespace-nowrap">The Frames That</span>
+            <span className="block whitespace-nowrap">Felt Like Breathing</span>
+          </h2>
+        </div>
       </div>
 
-      {/* Full bleed 3 col grid */}
-      <div className="grid grid-cols-3 gap-[2px] bg-[#FAF7F0]">
-        {cells.map((c, i) =>
-          c.kind === "img" ? (
-            <figure
-              key={i}
-              onClick={() => setLightbox({ open: true, index: c.photoIndex ?? photoList.indexOf(c.src) })}
-              className="relative overflow-hidden group bg-[#FAF7F0] aspect-[4/5] cursor-pointer"
-              style={{ cursor: "pointer" }}
-            >
-              <img
-                src={c.src}
-                alt={`90s Frame wedding portfolio frame ${i + 1}`}
-                loading={i < 6 ? "eager" : "lazy"}
-                style={{ objectPosition: getPosition(i) }}
-                className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-              />
-            </figure>
-          ) : (
-            <div
-              key={i}
-              className="aspect-[4/5] flex items-center justify-center select-none bg-[#FAF7F0]"
-              style={{ backgroundColor: "#FAF7F0" }}
-            >
-              <p
-                className="text-[21px] sm:text-[22px] md:text-[clamp(1.5rem,3.8vw,2.35rem)] text-center px-[8%] select-none text-[#080808]"
-                style={{
-                  fontFamily: '"Bodoni Moda", Didot, "Didot LT STD", Georgia, serif',
-                  fontStyle: "italic",
-                  lineHeight: 1.25,
-                  color: "#080808",
-                }}
-              >
-                {c.line}
-              </p>
+      {/* Exact 18-Spread / 37-Frame Asymmetric Editorial Stage */}
+      <div className="rl-gallery-stage">
+        {indexedSpreads.map((spread) => {
+          const base = spread.startIndex;
+
+          if (spread.kind === "triple-2-18") {
+            return (
+              <div key={spread.id} className="rl-spread-triple-18">
+                <div className="rl-inner">
+                  <FrameTile
+                    frame={spread.frames[0]}
+                    slotClass="rl-slot-1"
+                    globalIndex={base}
+                    onOpen={openLightbox}
+                  />
+                  <FrameTile
+                    frame={spread.frames[1]}
+                    slotClass="rl-slot-2"
+                    globalIndex={base + 1}
+                    onOpen={openLightbox}
+                  />
+                  <FrameTile
+                    frame={spread.frames[2]}
+                    slotClass="rl-slot-3"
+                    globalIndex={base + 2}
+                    onOpen={openLightbox}
+                  />
+                </div>
+              </div>
+            );
+          }
+
+          if (spread.kind === "single-7") {
+            return (
+              <div key={spread.id} className="rl-spread-single-7">
+                <div className="rl-inner">
+                  <FrameTile
+                    frame={spread.frames[0]}
+                    slotClass="rl-slot-1"
+                    globalIndex={base}
+                    onOpen={openLightbox}
+                  />
+                </div>
+              </div>
+            );
+          }
+
+          if (spread.kind === "image-intro-1") {
+            return (
+              <div key={spread.id} className="rl-spread-diptych">
+                <FrameTile
+                  frame={spread.frames[0]}
+                  slotClass="rl-slot-1"
+                  globalIndex={base}
+                  onOpen={openLightbox}
+                />
+                <FrameTile
+                  frame={spread.frames[1]}
+                  slotClass="rl-slot-2"
+                  globalIndex={base + 1}
+                  onOpen={openLightbox}
+                />
+              </div>
+            );
+          }
+
+          if (spread.kind === "double-2-7") {
+            return (
+              <div key={spread.id} className="rl-spread-double-7">
+                <div className="rl-inner">
+                  <FrameTile
+                    frame={spread.frames[0]}
+                    slotClass="rl-slot-1"
+                    globalIndex={base}
+                    onOpen={openLightbox}
+                  />
+                  <FrameTile
+                    frame={spread.frames[1]}
+                    slotClass="rl-slot-2"
+                    globalIndex={base + 1}
+                    onOpen={openLightbox}
+                  />
+                </div>
+              </div>
+            );
+          }
+
+          // triple-2-19
+          return (
+            <div key={spread.id} className="rl-spread-triple-19">
+              <div className="rl-inner">
+                <FrameTile
+                  frame={spread.frames[0]}
+                  slotClass="rl-slot-1"
+                  globalIndex={base}
+                  onOpen={openLightbox}
+                />
+                <FrameTile
+                  frame={spread.frames[1]}
+                  slotClass="rl-slot-2"
+                  globalIndex={base + 1}
+                  onOpen={openLightbox}
+                />
+                <FrameTile
+                  frame={spread.frames[2]}
+                  slotClass="rl-slot-3"
+                  globalIndex={base + 2}
+                  onOpen={openLightbox}
+                />
+              </div>
             </div>
-          ),
-        )}
+          );
+        })}
       </div>
 
-      {/* Fullscreen Lightbox Overlay */}
+      {/* Featured Wedding Story Pages Entry */}
+      {(onOpenStoryPage || onOpenStoryTwoPage) && (
+        <div className="mx-auto max-w-[1200px] px-6 sm:px-8 xl:px-0 mt-12 sm:mt-16 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+          {onOpenStoryPage && (
+            <button
+              type="button"
+              onClick={onOpenStoryPage}
+              className="group inline-flex items-center gap-3 pb-2 border-b border-[#080808]/35 hover:border-[#080808] font-sans text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#080808]/80 hover:text-[#080808] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>Wedding Story I</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+          )}
+          {onOpenStoryTwoPage && (
+            <button
+              type="button"
+              onClick={onOpenStoryTwoPage}
+              className="group inline-flex items-center gap-3 pb-2 border-b border-[#080808]/35 hover:border-[#080808] font-sans text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#080808]/80 hover:text-[#080808] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>Wedding Story II</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Warm Editorial Fullscreen Lightbox (#F5F1ED) */}
       {lightbox.open && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fullscreen gallery viewer"
           onClick={closeLightbox}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            background: "rgba(0,0,0,0.92)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            animation: "lbFade 0.3s ease",
-          }}
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#F5F1ED]"
+          style={{ animation: "lbFade 0.3s ease" }}
         >
           {/* Main Lightbox Image */}
           <img
             key={lightbox.index}
             src={photoList[lightbox.index]}
             alt={`90s Frame wedding portfolio fullscreen preview ${lightbox.index + 1}`}
+            crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: "94vw",
-              maxHeight: "88vh",
-              objectFit: "contain",
-              display: "block",
-              animation: "lbFade 0.35s ease",
-              userSelect: "none",
-            }}
+            className="block max-w-[90vw] max-h-[86vh] object-contain select-none"
+            style={{ animation: "lbFade 0.35s ease" }}
           />
 
-          {/* Close (X): top-right, top: 20px; right: 20px, 44px circle (40px on mobile) */}
+          {/* Close (X) */}
           <button
             type="button"
             onClick={(e) => {
@@ -272,17 +399,11 @@ export function Gallery() {
               closeLightbox();
             }}
             aria-label="Close fullscreen view"
-            className="fixed top-5 right-5 w-10 h-10 md:w-11 md:h-11 z-[1010] flex items-center justify-center rounded-full text-white cursor-pointer transition-colors duration-300 hover:bg-white/[0.22]"
-            style={{
-              background: "rgba(255,255,255,0.12)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.28)",
-            }}
+            className="fixed top-4 right-4 md:top-10 md:right-10 w-10 h-10 md:w-11 md:h-11 z-[1010] flex items-center justify-center rounded-full text-[#333333] hover:text-[#080808] hover:bg-black/[0.06] cursor-pointer transition-colors duration-300"
           >
             <svg
-              width="18"
-              height="18"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -295,7 +416,7 @@ export function Gallery() {
             </svg>
           </button>
 
-          {/* Previous: vertically centred on the left, left: 16px, 48px circle (left: 8px, 40px on mobile) */}
+          {/* Previous */}
           <button
             type="button"
             onClick={(e) => {
@@ -303,13 +424,7 @@ export function Gallery() {
               prev();
             }}
             aria-label="Previous photo"
-            className="fixed top-1/2 -translate-y-1/2 left-2 md:left-4 w-10 h-10 md:w-12 md:h-12 z-[1010] flex items-center justify-center rounded-full text-white cursor-pointer transition-colors duration-300 hover:bg-white/[0.22]"
-            style={{
-              background: "rgba(255,255,255,0.12)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.28)",
-            }}
+            className="fixed top-1/2 -translate-y-1/2 left-2 md:left-6 w-10 h-10 md:w-12 md:h-12 z-[1010] flex items-center justify-center rounded-full text-[#333333] hover:text-[#080808] hover:bg-black/[0.06] cursor-pointer transition-colors duration-300"
           >
             <svg
               width="22"
@@ -325,7 +440,7 @@ export function Gallery() {
             </svg>
           </button>
 
-          {/* Next: vertically centred on the right, right: 16px, 48px circle (right: 8px, 40px on mobile) */}
+          {/* Next */}
           <button
             type="button"
             onClick={(e) => {
@@ -333,13 +448,7 @@ export function Gallery() {
               next();
             }}
             aria-label="Next photo"
-            className="fixed top-1/2 -translate-y-1/2 right-2 md:right-4 w-10 h-10 md:w-12 md:h-12 z-[1010] flex items-center justify-center rounded-full text-white cursor-pointer transition-colors duration-300 hover:bg-white/[0.22]"
-            style={{
-              background: "rgba(255,255,255,0.12)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.28)",
-            }}
+            className="fixed top-1/2 -translate-y-1/2 right-2 md:right-6 w-10 h-10 md:w-12 md:h-12 z-[1010] flex items-center justify-center rounded-full text-[#333333] hover:text-[#080808] hover:bg-black/[0.06] cursor-pointer transition-colors duration-300"
           >
             <svg
               width="22"
@@ -359,4 +468,3 @@ export function Gallery() {
     </section>
   );
 }
-

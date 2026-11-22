@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useRef, useCallback } from "react";
 
 export interface TestimonialData {
   id: string | number;
@@ -14,17 +14,15 @@ export interface TestimonialData {
 export const TESTIMONIALS: TestimonialData[] = [
   {
     id: 1,
-    quote: `“Honestly I just wanted nice photos.
+    quote: `“That day was everything we'd been looking forward to, and somehow, looking at these photographs takes us right back to it.
 
-Then the album came and there was one of my dad on the steps outside the hall. We were doing our couple photos and he stopped to watch us. Just a small smile on his face.
+We can still remember the excitement, the happy tears, our families cheering around us and that little moment when he got down on one knee.
 
-I didn’t even know one of the team got that. But the second I saw his face, I knew exactly what he meant. I teared up, happy tears.
+The team captured it all so naturally, and beautifully and exactly the way we wanted to remember it. I still get happy tears whenever I see that proposal photograph. And the editorial portraits they created for us? We honestly can't get over them.
 
-Showed my mom and she went quiet.
-
-Photos like this are the reason we open the album again and again. Thank you 90s Frame for the whole experience.”`,
-    couple: "DUBY & JAZEEL",
-    details: "DESTINATION WEDDING · MMXXV",
+These aren't just wedding photographs to us. They're memories we'll keep coming back to for the rest of our lives.”`,
+    couple: "SHIMNAZ & ADHIL",
+    details: "YACHT PROPOSAL · DUBAI",
     polaroidPhoto:
       "https://res.cloudinary.com/cbi5mcab/image/upload/v1791618663/SaveClip.App_584402441_18085700930051532_5469778593455009691_n_atfeae.jpg",
     landscapePhoto:
@@ -39,7 +37,7 @@ Then the team started guiding us so gently we didn’t even realise we were posi
 
 Choosing one photo for our save the date was so hard.cause all of it felt like straight out of heaven for real. I never expected to see us look this ethereal and cute together.
 
-Best decision I made. Thank you 90s Frame.”`,
+One of the best decisions we made. So grateful to the entire 90s Frame team!”`,
     couple: "NEHA AND JEFFRY",
     details: "COUPLE SHOOT · DUBAI",
     polaroidPhoto:
@@ -50,8 +48,15 @@ Best decision I made. Thank you 90s Frame.”`,
   },
   {
     id: 3,
-    quote:
-      "“Every frame looks like a still from a classic cinema romance. The colors, the grain, the rhythm of the edit — it is pure poetry. They gave us back the most magical weekend of our lives.”",
+    quote: `“Honestly I just wanted nice photos.
+
+Then the album came and there was a pic of my dad outside the hall looking at us. We were doing our couple photos and he stopped to watch us. Just a small smile on his face.
+
+I didn’t even know one of the team got that. But the second I saw his face, I knew exactly what he meant. I teared up, you know, happy tears.
+
+Showed my mom and she went quiet.
+
+Photos like this are the reason we open the album again and again. Thank you 90s Frame for the whole experience.”`,
     couple: "ANANYA & KABIR",
     details: "SUNSET CEREMONY · MMXXVI",
     polaroidPhoto:
@@ -68,18 +73,17 @@ const ARTWORK_MOB =
 
 interface TestimonialCardProps {
   data: TestimonialData;
-  index: number;
+  isActive?: boolean;
 }
 
-export function TestimonialCard({ data, index }: TestimonialCardProps) {
+export function TestimonialCard({ data, isActive = true }: TestimonialCardProps) {
   const paragraphs = data.quote.split(/\n\n+/);
   const isLongQuote = data.quote.length > 260;
 
   return (
     <div
-      className={`relative w-full bg-[#000000] text-white py-8 sm:py-12 lg:py-16 px-0.5 sm:px-2 lg:px-4 flex items-center justify-center overflow-hidden select-none ${
-        index > 0 ? "border-t border-neutral-900/60" : ""
-      }`}
+      aria-hidden={!isActive}
+      className="relative w-full shrink-0 bg-[#000000] text-white pt-8 sm:pt-12 lg:pt-14 pb-4 sm:pb-6 lg:pb-8 px-0.5 sm:px-2 lg:px-4 flex items-center justify-center overflow-hidden select-none"
     >
       {/* ─── DESKTOP COMPOSITION (Large screens: >= 1024px) ─── */}
       {/* Extended vertically from 1536x1024 to 1536x1152 (+31% writing box height) */}
@@ -100,7 +104,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={data.landscapePhoto}
               alt={`${data.couple} wedding film preview`}
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               style={{ objectPosition: data.desktopObjectPosition || "center 35%" }}
               className="w-full h-full object-cover"
             />
@@ -122,7 +126,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={data.polaroidPhoto}
               alt={`${data.couple} polaroid memory`}
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="w-full h-full object-cover object-[center_30%]"
             />
           </div>
@@ -139,7 +143,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={ARTWORK_DESK}
               alt="90s Frame editorial notebook layout"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="w-full aspect-[1536/1024] block max-w-none"
             />
           </div>
@@ -154,7 +158,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               alt=""
               aria-hidden="true"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="absolute left-0 w-full block max-w-none"
               style={{ height: "1000%", top: "-750%" }}
             />
@@ -170,7 +174,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               alt=""
               aria-hidden="true"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="absolute bottom-0 left-0 w-full aspect-[1536/1024] block max-w-none"
             />
           </div>
@@ -228,7 +232,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={data.landscapePhoto}
               alt={`${data.couple} wedding film portrait`}
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               style={
                 data.mobileObjectPosition
                   ? { objectPosition: data.mobileObjectPosition }
@@ -254,7 +258,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={data.polaroidPhoto}
               alt={`${data.couple} candid`}
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="w-full h-full object-cover object-[center_30%]"
             />
           </div>
@@ -271,7 +275,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               src={ARTWORK_MOB}
               alt="90s Frame editorial notebook layout mobile"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="w-full aspect-[941/1672] block max-w-none"
             />
           </div>
@@ -286,7 +290,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               alt=""
               aria-hidden="true"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="absolute left-0 w-full block max-w-none"
               style={{ height: "1000%", top: "-700%" }}
             />
@@ -302,7 +306,7 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
               alt=""
               aria-hidden="true"
               crossOrigin="anonymous"
-              loading="lazy"
+              loading="eager"
               className="absolute bottom-0 left-0 w-full aspect-[941/1672] block max-w-none"
             />
           </div>
@@ -344,16 +348,406 @@ export function TestimonialCard({ data, index }: TestimonialCardProps) {
   );
 }
 
+function formatCouplePreview(couple: string): string {
+  return couple
+    .replace(/\bAND\b/gi, "&")
+    .split(" ")
+    .map((word) =>
+      word === "&"
+        ? "&"
+        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(" ");
+}
+
+function HairlineArrow({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`transition-transform duration-200 ease-out ${
+        direction === "left"
+          ? "group-hover/nav:-translate-x-0.5"
+          : "group-hover/nav:translate-x-0.5"
+      }`}
+    >
+      {direction === "left" ? (
+        <>
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="11 6 5 12 11 18" />
+        </>
+      ) : (
+        <>
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="13 6 19 12 13 18" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+
 interface TestimonialSectionProps {
   items?: TestimonialData[];
 }
 
 export function TestimonialSection({ items = TESTIMONIALS }: TestimonialSectionProps) {
+  const total = items.length;
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const gestureRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    startTime: number;
+    lock: "none" | "horizontal" | "vertical";
+    latestDx: number;
+  }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    lock: "none",
+    latestDx: 0,
+  });
+
+  const scrollToStageIfNeeded = useCallback(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    // If reader scrolled well down into a long mobile notebook, gently glide back to the top of the new card
+    if (rect.top < -40) {
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }, []);
+
+  const goTo = useCallback(
+    (index: number, fromBottomDock = false) => {
+      if (total <= 0) return;
+      const wrapped = ((index % total) + total) % total;
+      setActiveIndex(wrapped);
+      setDragOffsetX(0);
+      setIsDragging(false);
+      if (fromBottomDock) {
+        scrollToStageIfNeeded();
+      }
+    },
+    [total, scrollToStageIfNeeded]
+  );
+
+  const goNext = useCallback(
+    (fromBottomDock = false) => {
+      goTo(activeIndex + 1, fromBottomDock);
+    },
+    [activeIndex, goTo]
+  );
+
+  const goPrev = useCallback(
+    (fromBottomDock = false) => {
+      goTo(activeIndex - 1, fromBottomDock);
+    },
+    [activeIndex, goTo]
+  );
+
+  // Touch gesture handlers with vertical-scroll intent locking
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    gestureRef.current = {
+      active: true,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: Date.now(),
+      lock: "none",
+      latestDx: 0,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const g = gestureRef.current;
+    if (!g.active || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - g.startX;
+    const dy = touch.clientY - g.startY;
+
+    if (g.lock === "none") {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        g.lock = "horizontal";
+        setIsDragging(true);
+      } else if (Math.abs(dy) > 10) {
+        g.lock = "vertical";
+        return;
+      } else {
+        return;
+      }
+    }
+
+    if (g.lock === "horizontal") {
+      g.latestDx = dx;
+      setDragOffsetX(dx);
+    }
+  };
+
+  const finalizeGesture = () => {
+    const g = gestureRef.current;
+    if (!g.active) return;
+    const wasHorizontal = g.lock === "horizontal";
+    const dx = g.latestDx;
+    const elapsed = Math.max(1, Date.now() - g.startTime);
+    const velocity = Math.abs(dx) / elapsed;
+
+    g.active = false;
+    g.lock = "none";
+    g.latestDx = 0;
+    setIsDragging(false);
+    setDragOffsetX(0);
+
+    if (wasHorizontal) {
+      const passedThreshold = Math.abs(dx) > 55 || (velocity > 0.35 && Math.abs(dx) > 24);
+      if (passedThreshold) {
+        if (dx < 0) {
+          goNext(false);
+        } else {
+          goPrev(false);
+        }
+      }
+    }
+  };
+
+  // Desktop mouse drag support (ignores drags starting on selectable quote text or buttons)
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a, blockquote, .select-text")) return;
+    gestureRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      lock: "none",
+      latestDx: 0,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const g = gestureRef.current;
+    if (!g.active) return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+
+    if (g.lock === "none") {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        g.lock = "horizontal";
+        setIsDragging(true);
+      } else if (Math.abs(dy) > 10) {
+        g.lock = "vertical";
+        return;
+      } else {
+        return;
+      }
+    }
+
+    if (g.lock === "horizontal") {
+      g.latestDx = dx;
+      setDragOffsetX(dx);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goNext(false);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev(false);
+    }
+  };
+
+  if (total === 0) return null;
+
+  const nextItem = items[(activeIndex + 1) % total];
+  const currentNum = String(activeIndex + 1).padStart(2, "0");
+  const totalNum = String(total).padStart(2, "0");
+
   return (
-    <section id="testimonials" className="w-full bg-[#000000]">
-      {items.map((item, idx) => (
-        <TestimonialCard key={item.id} data={item} index={idx} />
-      ))}
+    <section
+      ref={sectionRef}
+      id="testimonials"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Client testimonials"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="relative w-full bg-[#000000] pb-12 sm:pb-16 lg:pb-20 overflow-hidden focus:outline-none"
+    >
+      {/* Screen-reader live announcement */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        Testimonial {activeIndex + 1} of {total}: {items[activeIndex].couple}
+      </div>
+
+      {/* Carousel Viewport */}
+      <div
+        className={`relative w-full overflow-hidden touch-pan-y ${
+          isDragging ? "cursor-grabbing" : "cursor-grab lg:cursor-default"
+        }`}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={finalizeGesture}
+        onTouchCancel={finalizeGesture}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={finalizeGesture}
+        onMouseLeave={finalizeGesture}
+      >
+        {/* Horizontal Sliding Track */}
+        <div
+          className={`flex w-full will-change-transform ${
+            isDragging
+              ? "transition-none"
+              : "transition-transform duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          }`}
+          style={{
+            transform: `translate3d(calc(-${activeIndex * 100}% + ${dragOffsetX}px), 0, 0)`,
+          }}
+        >
+          {items.map((item, idx) => (
+            <TestimonialCard
+              key={item.id}
+              data={item}
+              isActive={idx === activeIndex}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* ─── BOTTOM EDITORIAL FROSTED-GLASS DOCK ─── */}
+      {total > 1 && (
+        <div className="relative z-30 mt-3 sm:mt-4 px-4 sm:px-6 flex flex-col items-center">
+          <div className="w-full max-w-[560px] rounded-full bg-white/[0.055] backdrop-blur-xl border border-white/[0.15] shadow-[0_14px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] p-1.5 sm:p-2 flex items-center justify-between gap-2 sm:gap-3">
+            {/* Prev Glass Button */}
+            <button
+              type="button"
+              onClick={() => goPrev(true)}
+              aria-label="Previous testimonial"
+              className="group/nav shrink-0 w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-[0.95] border border-white/[0.14] hover:border-white/[0.3] text-[#FDFBF0] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF0]/70"
+            >
+              <HairlineArrow direction="left" />
+            </button>
+
+            {/* Center Editorial Core: Counter + Hairline Progress + Next-Story Preview */}
+            <div className="flex-1 min-w-0 flex items-center justify-center gap-3 sm:gap-5 px-1">
+              {/* Counter + Clickable Hairline Segments */}
+              <div className="flex flex-col items-center shrink-0">
+                <span className="font-mono tabular-nums text-[11px] sm:text-xs tracking-[0.2em] text-[#FDFBF0]/90 leading-none">
+                  {currentNum}
+                  <span className="text-[#FDFBF0]/35 mx-1">/</span>
+                  <span className="text-[#FDFBF0]/55">{totalNum}</span>
+                </span>
+
+                <div
+                  className="flex items-center gap-1.5 mt-2"
+                  role="tablist"
+                  aria-label="Choose a testimonial"
+                >
+                  {items.map((item, idx) => {
+                    const isCurrent = idx === activeIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        aria-label={`View testimonial ${idx + 1}: ${item.couple}`}
+                        onClick={() => goTo(idx, true)}
+                        className="py-1.5 -my-1.5 cursor-pointer focus-visible:outline-none group/seg"
+                      >
+                        <span
+                          className={`block h-[2px] rounded-full transition-all duration-300 ${
+                            isCurrent
+                              ? "w-6 sm:w-7 bg-[#FDFBF0]"
+                              : "w-3 sm:w-3.5 bg-white/25 group-hover/seg:bg-white/55"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Fine Vertical Hairline Divider */}
+              <div
+                aria-hidden="true"
+                className="h-7 w-[1px] bg-white/[0.14] shrink-0"
+              />
+
+              {/* Clickable Next-Story Preview Trigger */}
+              <button
+                type="button"
+                onClick={() => goNext(true)}
+                aria-label={`Read next story: ${nextItem.couple}`}
+                className="group/next min-w-0 flex flex-col items-start text-left rounded-2xl px-2 py-1 hover:bg-white/[0.06] active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF0]/70"
+              >
+                <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.24em] uppercase text-[#FDFBF0]/50 leading-none whitespace-nowrap">
+                  Next Story
+                </span>
+                <span className="mt-1 flex items-center gap-1.5 max-w-full">
+                  <span className="font-display italic text-[14px] sm:text-[16px] text-[#FDFBF0] leading-none truncate">
+                    {formatCouplePreview(nextItem.couple)}
+                  </span>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="shrink-0 text-[#FDFBF0]/70 transition-transform duration-200 group-hover/next:translate-x-0.5"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="13 6 19 12 13 18" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            {/* Next Glass Button */}
+            <button
+              type="button"
+              onClick={() => goNext(true)}
+              aria-label="Next testimonial"
+              className="group/nav shrink-0 w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-[0.95] border border-white/[0.14] hover:border-white/[0.3] text-[#FDFBF0] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDFBF0]/70"
+            >
+              <HairlineArrow direction="right" />
+            </button>
+          </div>
+
+          {/* Subtle Unboxed Swipe & Tap Micro-Cue */}
+          <p className="mt-3.5 font-sans text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[#FDFBF0]/45 select-none">
+            Swipe or tap to read next story
+          </p>
+        </div>
+      )}
     </section>
   );
 }

@@ -29,9 +29,9 @@ export function BrandingSection() {
           </span>
         </div>
 
-        {/* Main Headline: 90'S FRAME using the site's main brand Didone font */}
-        <h2 className="font-masthead text-5xl xs:text-6xl sm:text-7xl md:text-8xl lg:text-[104px] font-normal leading-[0.95] tracking-tight text-[#0A0A0A] mb-4 sm:mb-6 md:mb-7">
-          90&apos;S FRAME
+        {/* Main Headline: 90S FRAME in Aldrich */}
+        <h2 className="font-aldrich text-[10.5vw] sm:text-6xl md:text-7xl lg:text-[88px] font-normal leading-[0.98] tracking-[0.04em] whitespace-nowrap text-[#0A0A0A] mb-4 sm:mb-6 md:mb-7">
+          90S FRAME
         </h2>
 
         {/* Descriptor: WEDDING FILMS & VISUAL STORIES */}
