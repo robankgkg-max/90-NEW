@@ -9,6 +9,8 @@ import { RevaZachStoryPage } from "./components/story/RevaZachStoryPage.tsx";
 import { TestimonialSection } from "./components/TestimonialSection.tsx";
 import { BrandingSection } from "./components/BrandingSection.tsx";
 import { AsSeenIn } from "./components/AsSeenIn.tsx";
+import { LegacyManifesto } from "./components/LegacyManifesto.tsx";
+import { InstagramSection } from "./components/InstagramSection.tsx";
 
 const SLIDES = [
   "https://res.cloudinary.com/cbi5mcab/image/upload/v1791530489/SaveClip.App_632648246_18092819237051532_7974760865679486695_n_m1b73t.jpg",
@@ -121,13 +123,6 @@ export function Hero({
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection("gallery")}
-              className="font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/85 hover:text-white border-b border-transparent hover:border-white pb-0.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Selected Works
-            </button>
-            <button
-              type="button"
               onClick={onOpenStoryPage}
               className="font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/85 hover:text-white border-b border-white/35 hover:border-white pb-0.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
@@ -146,13 +141,6 @@ export function Hero({
               className="font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/85 hover:text-white border-b border-white/35 hover:border-white pb-0.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Film Section
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("testimonials")}
-              className="font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/85 hover:text-white border-b border-transparent hover:border-white pb-0.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Stories
             </button>
             <button
               type="button"
@@ -213,21 +201,14 @@ export function Hero({
             </button>
           </div>
 
-          {/* Center Editorial Links (-3px minimal sizing on mobile & tablet, without Philosophy) */}
-          <nav className="flex flex-col items-start gap-5 sm:gap-6 my-auto py-8">
+          {/* Editorial Navigation Links (-1px refined sizing, anchored cleanly below top divider) */}
+          <nav className="flex flex-col items-start gap-5 sm:gap-6 pt-9 sm:pt-11 pb-8 mb-auto">
             <button
               type="button"
               onClick={() => scrollToSection("top")}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
+              className="font-editorial font-light uppercase text-[23px] sm:text-[29px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
             >
               Home
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("gallery")}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
-            >
-              Selected Works
             </button>
             <button
               type="button"
@@ -235,7 +216,7 @@ export function Hero({
                 setMenuOpen(false);
                 onOpenStoryPage();
               }}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
+              className="font-editorial font-light uppercase text-[23px] sm:text-[29px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
             >
               Wedding Story I
             </button>
@@ -245,7 +226,7 @@ export function Hero({
                 setMenuOpen(false);
                 onOpenStoryTwoPage();
               }}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
+              className="font-editorial font-light uppercase text-[23px] sm:text-[29px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
             >
               Wedding Story II
             </button>
@@ -255,21 +236,14 @@ export function Hero({
                 setMenuOpen(false);
                 onOpenFilmsPage();
               }}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
+              className="font-editorial font-light uppercase text-[23px] sm:text-[29px] tracking-[0.04em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors cursor-pointer"
             >
               Film Section
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection("testimonials")}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
-            >
-              Stories
-            </button>
-            <button
-              type="button"
               onClick={() => scrollToSection("press")}
-              className="font-editorial font-light uppercase text-[24px] sm:text-[30px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
+              className="font-editorial font-light uppercase text-[23px] sm:text-[29px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer"
             >
               As Featured In
             </button>
@@ -390,14 +364,13 @@ export default function App() {
         onOpenStoryTwoPage={() => navigateTo("story-2")}
       />
       <Philosophy />
-      <Gallery
-        onOpenStoryPage={() => navigateTo("story")}
-        onOpenStoryTwoPage={() => navigateTo("story-2")}
-      />
+      <Gallery />
       <FilmCollection onOpenFilmsPage={() => navigateTo("films")} />
       <TestimonialSection />
       <BrandingSection />
       <AsSeenIn />
+      <LegacyManifesto />
+      <InstagramSection />
     </div>
   );
 }

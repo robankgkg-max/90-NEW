@@ -14,9 +14,7 @@ export const PHILOSOPHY_PHOTOS = {
 };
 
 const BODY_PARAGRAPHS = [
-  "India’s weddings are woven with traditions, gestures and emotions that carry generations of meaning. We believe they deserve to be seen with the same reverence, yet through a perspective that feels distinctly our own.",
-  "At 90s FRAME, we bring together the richness of Indian wedding heritage and a contemporary approach to photography and filmmaking. From the intimacy of age-old rituals to the spontaneity of moments unfolding around them, we look beyond the expected to create imagery that feels considered, honest and visually compelling.",
-  "Never letting trends overshadow what matters, we create work that honours where you come from while reflecting who you are. Because tradition deserves more than documentation. It deserves an exceptional point of view.",
+  "India’s weddings carry generations of tradition, emotion and meaning. At 90s FRAME, we honour this heritage through a contemporary lens, blending the intimacy of age-old rituals with the spontaneity of honest moments. Our approach goes beyond trends, bringing together thoughtful photography and filmmaking to create imagery that reflects both where you come from and who you are. Tradition, with a distinctive modern perspective.",
 ];
 
 // Subtle handmade warm cotton-paper texture for desktop photo backing layers
@@ -99,14 +97,8 @@ export function Philosophy() {
           </figure>
         </div>
 
-        {/* Fine Short Editorial Divider */}
-        <div
-          aria-hidden="true"
-          className="w-11 sm:w-14 md:w-16 h-[1.25px] bg-[#0A0A0A] mt-10 sm:mt-12 md:mt-14 mb-6 sm:mb-8"
-        />
-
         {/* Body Copy */}
-        <div className="space-y-5 sm:space-y-6 md:space-y-7 max-w-[580px] md:max-w-[660px] text-left">
+        <div className="mt-10 sm:mt-12 md:mt-14 space-y-5 sm:space-y-6 md:space-y-7 max-w-[580px] md:max-w-[660px] text-left">
           {BODY_PARAGRAPHS.map((paragraph, index) => (
             <p
               key={index}
@@ -161,14 +153,8 @@ export function Philosophy() {
               </span>
             </h2>
 
-            {/* Fine Short Horizontal Hairline Rule */}
-            <div
-              aria-hidden="true"
-              className="w-12 h-[1px] bg-[#0A0A0A]/45 my-5 xl:my-7"
-            />
-
             {/* Clean Editorial Body Copy — balanced neatly within the vertical bounds of the photos */}
-            <div className="space-y-4 xl:space-y-5 max-w-[540px] 2xl:max-w-[590px]">
+            <div className="mt-7 xl:mt-10 space-y-4 xl:space-y-5 max-w-[540px] 2xl:max-w-[590px]">
               {BODY_PARAGRAPHS.map((paragraph, index) => (
                 <p
                   key={index}

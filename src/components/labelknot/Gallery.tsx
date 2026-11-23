@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { ArrowRight } from "lucide-react";
 
 // 25 unique curated vertical wedding portraits from the 90s Frame archive
 export const GALLERY_IMAGES = [
@@ -130,12 +129,7 @@ function FrameTile({
   );
 }
 
-interface GalleryProps {
-  onOpenStoryPage?: () => void;
-  onOpenStoryTwoPage?: () => void;
-}
-
-export function Gallery({ onOpenStoryPage, onOpenStoryTwoPage }: GalleryProps) {
+export function Gallery() {
   const { indexedSpreads, photoList } = useMemo(() => {
     const list: string[] = [];
     const spreads: IndexedSpread[] = SPREADS.map((spread) => {
@@ -211,7 +205,7 @@ export function Gallery({ onOpenStoryPage, onOpenStoryTwoPage }: GalleryProps) {
   return (
     <section
       id="gallery"
-      className="relative w-full bg-[#FFFFFF] text-[#080808] pt-16 sm:pt-24 md:pt-32 pb-16 sm:pb-24 md:pb-32 overflow-x-clip"
+      className="relative w-full bg-[#FFFFFF] text-[#080808] pt-16 sm:pt-24 md:pt-32 pb-10 sm:pb-12 md:pb-14 overflow-x-clip"
     >
       {/* Left-to-Right Editorial Section Header */}
       <div className="mx-auto max-w-[1200px] px-6 sm:px-8 xl:px-0 mb-8 sm:mb-12 md:mb-14">
@@ -341,32 +335,6 @@ export function Gallery({ onOpenStoryPage, onOpenStoryTwoPage }: GalleryProps) {
           );
         })}
       </div>
-
-      {/* Featured Wedding Story Pages Entry */}
-      {(onOpenStoryPage || onOpenStoryTwoPage) && (
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8 xl:px-0 mt-12 sm:mt-16 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
-          {onOpenStoryPage && (
-            <button
-              type="button"
-              onClick={onOpenStoryPage}
-              className="group inline-flex items-center gap-3 pb-2 border-b border-[#080808]/35 hover:border-[#080808] font-sans text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#080808]/80 hover:text-[#080808] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>Wedding Story I</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
-          )}
-          {onOpenStoryTwoPage && (
-            <button
-              type="button"
-              onClick={onOpenStoryTwoPage}
-              className="group inline-flex items-center gap-3 pb-2 border-b border-[#080808]/35 hover:border-[#080808] font-sans text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#080808]/80 hover:text-[#080808] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>Wedding Story II</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Warm Editorial Fullscreen Lightbox (#F5F1ED) */}
       {lightbox.open && (

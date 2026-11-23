@@ -8,30 +8,22 @@ export function BrandingSection() {
     >
       {/* Editorial lockup container */}
       <div className="relative z-10 max-w-4xl w-full mx-auto flex flex-col items-center text-center">
-        {/* Top row: EST · [9F Monogram Badge] · 2016 */}
-        <div className="flex items-center justify-center gap-5 sm:gap-8 md:gap-12 mb-6 sm:mb-8 md:mb-10">
+        {/* Top row: EST 2016 joined in exact vertical position (center emblem removed) */}
+        <div className="flex items-center justify-center gap-2.5 sm:gap-3 h-13 sm:h-16 md:h-20 mb-6 sm:mb-8 md:mb-10">
           <span className="font-sans text-[11px] sm:text-xs md:text-sm tracking-[0.35em] sm:tracking-[0.42em] uppercase text-[#111111] font-medium">
             EST
           </span>
-
-          <div className="relative flex items-center justify-center">
-            <img
-              src="https://res.cloudinary.com/cbi5mcab/image/upload/v1793673179/Bold_9F_Monogram_Badge_bm2n0e.webp"
-              alt="90's Frame Monogram Emblem"
-              crossOrigin="anonymous"
-              loading="lazy"
-              className="w-13 h-13 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain drop-shadow-xs transition-transform duration-500 hover:scale-105"
-            />
-          </div>
-
           <span className="font-sans text-[11px] sm:text-xs md:text-sm tracking-[0.35em] sm:tracking-[0.42em] text-[#111111] font-medium">
             2016
           </span>
         </div>
 
-        {/* Main Headline: 90S FRAME in Aldrich */}
-        <h2 className="font-aldrich text-[10.5vw] sm:text-6xl md:text-7xl lg:text-[88px] font-normal leading-[0.98] tracking-[0.04em] whitespace-nowrap text-[#0A0A0A] mb-4 sm:mb-6 md:mb-7">
-          90S FRAME
+        {/* Main Headline: Exact Hero Wordmark Typography with uppercase FRAME */}
+        <h2 className="font-wordmark inline-flex items-start text-[12vw] sm:text-[62px] md:text-[76px] lg:text-[88px] font-light leading-none tracking-[0.005em] whitespace-nowrap text-[#0A0A0A] mb-4 sm:mb-6 md:mb-7">
+          <span>90&apos;s FRAME</span>
+          <sup className="text-[0.22em] font-medium leading-none tracking-[0.02em] ml-[0.03em] mt-[0.12em] top-0">
+            TM
+          </sup>
         </h2>
 
         {/* Descriptor: WEDDING FILMS & VISUAL STORIES */}

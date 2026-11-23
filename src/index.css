@@ -20,6 +20,9 @@
   --font-chancery: "Snell Roundhand", "Great Vibes", "Pinyon Script", cursive;
   --font-aldrich: "Aldrich", sans-serif;
   --font-wordmark: "Century Gothic", "Jost", "Avant Garde", sans-serif;
+  --font-reading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-manifesto-heading: "Playfair Display", Georgia, serif;
+  --font-manifesto-serif: "Lora", Georgia, serif;
 }
 
 :root {
@@ -55,6 +58,24 @@
 @utility font-editorial {
   font-family: var(--font-editorial);
   font-optical-sizing: auto;
+}
+
+@utility font-reading {
+  font-family: var(--font-reading);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@utility font-manifesto-heading {
+  font-family: var(--font-manifesto-heading);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@utility font-manifesto-serif {
+  font-family: var(--font-manifesto-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @utility font-display {
