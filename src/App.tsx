@@ -266,34 +266,50 @@ export function Hero({
 
 type AppPage = "home" | "films" | "story" | "story-2";
 
-function getInitialPage(): AppPage {
-  if (typeof window === "undefined") return "home";
-  const path = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.toLowerCase();
+function normalizePathname(rawPath: string): string {
+  const lowered = rawPath.toLowerCase().replace(/\/+$/, "");
+  return lowered === "" ? "/" : lowered;
+}
+
+function resolveRouteFromLocation(): { page: AppPage; isUnknownPath: boolean } {
+  if (typeof window === "undefined") {
+    return { page: "home", isUnknownPath: false };
+  }
+  const path = normalizePathname(window.location.pathname);
+  const hash = window.location.hash.toLowerCase().replace(/\/+$/, "");
+
   if (path === "/films" || path === "/film-section" || hash === "#/films" || hash === "#films") {
-    return "films";
+    return { page: "films", isUnknownPath: false };
   }
   if (
     path === "/story-2" ||
+    path === "/story2" ||
+    path === "/wedding-story-2" ||
     path === "/photography/reva-zach" ||
     hash === "#/story-2" ||
     hash === "#story-2"
   ) {
-    return "story-2";
+    return { page: "story-2", isUnknownPath: false };
   }
   if (
     path === "/story" ||
+    path === "/story-1" ||
+    path === "/story1" ||
+    path === "/wedding-story-1" ||
     path.startsWith("/photography/") ||
     hash === "#/story" ||
     hash === "#story"
   ) {
-    return "story";
+    return { page: "story", isUnknownPath: false };
   }
-  return "home";
+  if (path === "/" || path === "/index.html") {
+    return { page: "home", isUnknownPath: false };
+  }
+  return { page: "home", isUnknownPath: true };
 }
 
 export default function App() {
-  const [page, setPage] = useState<AppPage>(getInitialPage);
+  const [page, setPage] = useState<AppPage>(() => resolveRouteFromLocation().page);
 
   const navigateTo = useCallback((target: AppPage) => {
     setPage(target);
@@ -317,8 +333,17 @@ export default function App() {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      setPage(getInitialPage());
+      const { page: resolved, isUnknownPath } = resolveRouteFromLocation();
+      setPage(resolved);
+      if (isUnknownPath) {
+        try {
+          window.history.replaceState({ page: "home" }, "", "/");
+        } catch {
+          // ignore if restricted by sandboxed iframe
+        }
+      }
     };
+    syncFromUrl();
     window.addEventListener("popstate", syncFromUrl);
     window.addEventListener("hashchange", syncFromUrl);
     return () => {

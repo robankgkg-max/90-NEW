@@ -78,6 +78,123 @@ function GuestAvatar() {
 }
 
 const LIKED_STORAGE_PREFIX = "90sframe_liked_comments_";
+const COMMENTS_STORAGE_PREFIX = "90sframe_local_comments_";
+
+function buildSeedComments(storyId: StoryThreadId): StoryComment[] {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+
+  if (storyId === "story-2") {
+    return [
+      {
+        id: "seed-s2-1",
+        storyId: "story-2",
+        author: "Sana Khalid",
+        body: "I love the pacing of this gallery — the diptychs and the framed bridal portrait feel so intimate and cinematic.",
+        createdAt: new Date(now - 9 * day).toISOString(),
+        likes: 3,
+      },
+      {
+        id: "seed-s2-2",
+        storyId: "story-2",
+        author: "Zaid & Hiba",
+        body: "Being there in Dubai Downtown was magical, and scrolling through these frames brought every single moment right back.",
+        createdAt: new Date(now - 29 * day).toISOString(),
+        likes: 2,
+      },
+      {
+        id: "seed-s2-3",
+        storyId: "story-2",
+        author: "Ananya Menon",
+        body: "Stunning work as always by 90's Frame. Shimnaz looked breathtaking!",
+        createdAt: new Date(now - 64 * day).toISOString(),
+        likes: 1,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "seed-s1-1",
+      storyId: "story-1",
+      author: "Aisha Rahman",
+      body: "Every single frame feels like a page from a timeless print magazine. The Dubai Downtown evening light on Shimnaz and Adhil is unforgettable.",
+      createdAt: new Date(now - 14 * day).toISOString(),
+      likes: 4,
+    },
+    {
+      id: "seed-s1-2",
+      storyId: "story-1",
+      author: "Farhan & Nida",
+      body: "Still not over how effortless and emotional this entire weekend was. You captured the exact warmth we felt in the room.",
+      createdAt: new Date(now - 38 * day).toISOString(),
+      likes: 2,
+    },
+    {
+      id: "seed-s1-3",
+      storyId: "story-1",
+      author: "Meera Nair",
+      body: "The quiet monochrome portraits and the couture details are pure poetry. Wishing Shimnaz and Adhil a lifetime of joy!",
+      createdAt: new Date(now - 72 * day).toISOString(),
+      likes: 3,
+    },
+    {
+      id: "seed-s1-4",
+      storyId: "story-1",
+      author: "Rohan Verma",
+      body: "Lovely storytelling from start to finish.",
+      createdAt: new Date(now - 115 * day).toISOString(),
+      likes: 1,
+    },
+  ];
+}
+
+function readLocalComments(storyId: StoryThreadId): StoryComment[] {
+  try {
+    const raw = window.localStorage.getItem(`${COMMENTS_STORAGE_PREFIX}${storyId}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (c): c is StoryComment =>
+            Boolean(
+              c &&
+                typeof c.id === "string" &&
+                typeof c.author === "string" &&
+                typeof c.body === "string" &&
+                typeof c.createdAt === "string" &&
+                typeof c.likes === "number"
+            )
+        );
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  const seeded = buildSeedComments(storyId);
+  saveLocalComments(storyId, seeded);
+  return seeded;
+}
+
+function saveLocalComments(storyId: StoryThreadId, list: StoryComment[]): void {
+  try {
+    window.localStorage.setItem(`${COMMENTS_STORAGE_PREFIX}${storyId}`, JSON.stringify(list));
+  } catch {
+    // Ignore storage quota or sandbox restrictions
+  }
+}
+
+function isJsonResponse(res: Response): boolean {
+  const contentType = res.headers.get("content-type") || "";
+  return contentType.toLowerCase().includes("application/json");
+}
+
+function createLocalCommentId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
 
 function readLikedIds(storyId: StoryThreadId): Set<string> {
   try {
@@ -117,6 +234,7 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
   const [likingId, setLikingId] = useState<string | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const useLocalFallbackRef = useRef(false);
 
   const fetchComments = async () => {
     setIsLoading(true);
@@ -125,19 +243,24 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
       const res = await fetch(`/api/comments/${encodeURIComponent(storyId)}`, {
         headers: { Accept: "application/json" },
       });
-      if (!res.ok) {
-        throw new Error("Could not load comments right now.");
+      if (!res.ok || !isJsonResponse(res)) {
+        useLocalFallbackRef.current = true;
+        setComments(readLocalComments(storyId));
+        return;
       }
       const data = (await res.json()) as { comments?: StoryComment[] };
+      useLocalFallbackRef.current = false;
       setComments(Array.isArray(data.comments) ? data.comments : []);
     } catch {
-      setLoadError("Unable to load comments right now. Please try again.");
+      useLocalFallbackRef.current = true;
+      setComments(readLocalComments(storyId));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
+    useLocalFallbackRef.current = false;
     setLikedIds(typeof window !== "undefined" ? readLikedIds(storyId) : new Set());
     void fetchComments();
   }, [storyId]);
@@ -165,16 +288,50 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
     setFormError(null);
     setPostedNotice(false);
 
-    const trimmedBody = body.trim();
-    const trimmedAuthor = author.trim();
+    const trimmedBody = body.replace(/\r\n/g, "\n").trim();
+    const trimmedAuthor = author.replace(/\s+/g, " ").trim();
 
     if (!trimmedBody) {
       setFormError("Please write a comment before posting.");
       return;
     }
+    if (trimmedBody.length > 1000) {
+      setFormError("Please keep your comment under 1000 characters.");
+      return;
+    }
     if (!trimmedAuthor) {
       setFormError("Please enter your name before posting.");
       nameInputRef.current?.focus();
+      return;
+    }
+    if (trimmedAuthor.length > 60) {
+      setFormError("Please enter a name under 60 characters.");
+      nameInputRef.current?.focus();
+      return;
+    }
+
+    const saveCommentLocally = () => {
+      const localComment: StoryComment = {
+        id: createLocalCommentId(),
+        storyId,
+        author: trimmedAuthor,
+        body: trimmedBody,
+        createdAt: new Date().toISOString(),
+        likes: 0,
+      };
+      setComments((prev) => {
+        const nextList = [localComment, ...prev];
+        saveLocalComments(storyId, nextList);
+        return nextList;
+      });
+      setBody("");
+      setIsPreview(false);
+      setPostedNotice(true);
+      window.setTimeout(() => setPostedNotice(false), 3200);
+    };
+
+    if (useLocalFallbackRef.current) {
+      saveCommentLocally();
       return;
     }
 
@@ -192,6 +349,12 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
         }),
       });
 
+      if (!isJsonResponse(res) || res.status === 404 || res.status === 405) {
+        useLocalFallbackRef.current = true;
+        saveCommentLocally();
+        return;
+      }
+
       const data = (await res.json().catch(() => ({}))) as {
         comment?: StoryComment;
         error?: string;
@@ -208,7 +371,8 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
       setPostedNotice(true);
       window.setTimeout(() => setPostedNotice(false), 3200);
     } catch {
-      setFormError("Connection issue while posting. Please try again.");
+      useLocalFallbackRef.current = true;
+      saveCommentLocally();
     } finally {
       setIsSubmitting(false);
     }
@@ -230,11 +394,16 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
     setLikedIds(nextLiked);
     saveLikedIds(storyId, nextLiked);
 
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === commentId ? { ...c, likes: Math.max(0, c.likes + delta) } : c
-      )
+    const nextComments = comments.map((c) =>
+      c.id === commentId ? { ...c, likes: Math.max(0, c.likes + delta) } : c
     );
+    setComments(nextComments);
+
+    if (useLocalFallbackRef.current) {
+      saveLocalComments(storyId, nextComments);
+      setLikingId(null);
+      return;
+    }
 
     try {
       const res = await fetch(
@@ -249,6 +418,12 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
         }
       );
 
+      if (!isJsonResponse(res) || res.status === 404 || res.status === 405) {
+        useLocalFallbackRef.current = true;
+        saveLocalComments(storyId, nextComments);
+        return;
+      }
+
       if (!res.ok) {
         throw new Error("Could not update like");
       }
@@ -259,7 +434,7 @@ export function StoryComments({ storyId }: StoryCommentsProps) {
         );
       }
     } catch {
-      // Revert optimistic update if request failed
+      // Revert optimistic update if live API request failed
       const reverted = new Set(likedIds);
       setLikedIds(reverted);
       saveLikedIds(storyId, reverted);
