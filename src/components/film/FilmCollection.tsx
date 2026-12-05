@@ -81,43 +81,16 @@ export function FilmCollection({ onOpenFilmsPage }: FilmCollectionProps) {
         </div>
 
         {/* Opening Editorial Masthead */}
-        <div className="pt-10 sm:pt-14 md:pt-16 pb-8 sm:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Big Headline & Editorial Stance */}
-          <div className="lg:col-span-8 flex flex-col">
-            <p className="font-sans text-[9.5px] sm:text-[11px] tracking-[0.28em] uppercase text-[#080808]/70 mb-4 sm:mb-6">
-              EVERY FRAME, A MEMORY
-            </p>
-            <h2 className="font-vogue text-[7.5vw] sm:text-[5.5vw] md:text-[4.2vw] lg:text-[48px] xl:text-[56px] leading-[1.04] tracking-[0.025em] font-normal text-[#080808] uppercase">
-              WE CAPTURE IT AS IT HAPPENS.
-              <br />
-              SO YOU CAN FEEL IT FOREVER.
-            </h2>
-            <p className="mt-5 sm:mt-7 font-editorial italic text-xl sm:text-2xl md:text-[28px] text-[#080808]/85 tracking-wide">
-              Wedding stories, preserved in motion.
-            </p>
-          </div>
-
-          {/* Right Column: Editorial Note & Categories in one line */}
-          <div className="lg:col-span-4 flex flex-col justify-start pt-1 sm:pt-2 lg:pt-4">
-            <p className="font-sans font-light text-xs sm:text-sm md:text-[14px] leading-[1.8] text-[#080808]/75 max-w-[320px]">
-              A collection of real people, real celebrations and the moments that still feel
-              alive.
-            </p>
-
-            {/* One-line category list placed directly under the subheading with generous spacing */}
-            <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-6 sm:gap-7 font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[#080808]/70">
-              <span className="hover:text-[#080808] cursor-pointer transition-colors">LOVE</span>
-              <span className="hover:text-[#080808] cursor-pointer transition-colors">PEOPLE</span>
-              <span className="hover:text-[#080808] cursor-pointer transition-colors">PLACES</span>
-              <button
-                type="button"
-                onClick={onOpenFilmsPage}
-                className="hover:text-[#080808] cursor-pointer transition-colors uppercase tracking-[0.28em]"
-              >
-                FILMS
-              </button>
-            </div>
-          </div>
+        <div className="pt-10 sm:pt-14 md:pt-16 pb-8 sm:pb-10 flex flex-col items-center text-center">
+          <p className="font-sans text-[9.5px] sm:text-[11px] tracking-[0.28em] uppercase text-[#080808]/70 mb-4 sm:mb-6">
+            EVERY FRAME, A MEMORY
+          </p>
+          <h2 className="font-vogue text-[7.5vw] sm:text-[5.5vw] md:text-[4.2vw] lg:text-[48px] xl:text-[56px] leading-[1.04] tracking-[0.025em] font-normal text-[#080808] uppercase text-balance">
+            YOU CAN FEEL IT FOREVER.
+          </h2>
+          <p className="mt-5 sm:mt-7 font-editorial italic text-xl sm:text-2xl md:text-[28px] text-[#080808]/85 tracking-wide">
+            Wedding stories, preserved in motion.
+          </p>
         </div>
 
         {/* Hairline Divider with balanced margin */}
